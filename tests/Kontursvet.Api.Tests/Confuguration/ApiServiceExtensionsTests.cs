@@ -60,8 +60,9 @@ public sealed class ApiServiceExtensionsTests
         public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
         public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; }
             = new Microsoft.Extensions.FileProviders.NullFileProvider();
-        public string? WebRootPath { get; set; }
-        public Microsoft.Extensions.FileProviders.IFileProvider? WebRootFileProvider { get; set; }
+        public string WebRootPath { get; set; } = string.Empty;
+        public Microsoft.Extensions.FileProviders.IFileProvider WebRootFileProvider { get; set; }
+            = new Microsoft.Extensions.FileProviders.NullFileProvider();
     }
 
     // ==================== Контракт метода ====================
