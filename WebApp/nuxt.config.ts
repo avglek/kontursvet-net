@@ -75,9 +75,10 @@ export default defineNuxtConfig({
   // },
   yandexMetrika: {
     id: process.env.NUXT_PUBLIC_YANDEX_METRIKA_ID || '',
-    webvisor: true, // Оставляем, так как баннер есть и запрашивает согласие
-    requireConsent: true, // Оставляем, так как мы теперь вызываем grantConsent() программно при первом заходе
+    webvisor: false, // Отключаем Вебвизор — это ключевой момент для 152-ФЗ
+    requireConsent: false, // <-- ВАЖНО: отключаем встроенное управление согласием
     autoTracking: false,
+    triggerEvent: false, // <-- Попробуйте добавить эту опцию
   },
 
   fonts: {

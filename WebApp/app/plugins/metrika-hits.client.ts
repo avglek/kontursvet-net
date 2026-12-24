@@ -1,48 +1,30 @@
 /**
  * Учёт визитов Яндекс Метрики.
+ * При requireConsent: false счётчик инициализируется сразу,
+ * хиты отправляются без задержек и без nohit=1.
  */
 export default defineNuxtPlugin((nuxtApp) => {
   const metrika = useYandexMetrika();
   const router = useRouter();
-  const { choice, isGranted, grantBasic } = useCookieConsent();
+  const { grantBasic } = useCookieConsent();
 
   const isTracked = (path: string) => !isAdminPath(path);
   let lastSent: string | undefined;
 
   const sendHit = () => {
     const route = router.currentRoute.value;
-    if (!isTracked(route.path) || route.fullPath === lastSent) return;
-    lastSent = route.fullPath;
+    if (!isTracked(route.path) || route.path === lastSent) return;
+    lastSent = route.path;
 
-    // Отправляем хит только если согласие получено (в т.ч. автоматическое базовое)
-    if (isGranted.value) {
-      metrika.hit(route.fullPath, { title: document.title });
-    }
+    metrika.hit(route.fullPath, { title: document.title });
   };
 
-  // Если это первый визит (pending), автоматически даем согласие на базовую аналитику.
-  // Это критически важно: Метрика зафиксирует yclid и факт перехода,
-  // даже если пользователь закроет сайт, не нажимая кнопки в баннере.
-  if (choice.value === 'pending') {
-    grantBasic();
-  }
+  // Автоматически даём "базовое согласие" для совместимости с логикой баннера
+  grantBasic();
 
-  // Инициализируем счетчик, если согласие есть
-  if (isGranted.value) {
-    metrika.grantConsent();
-  }
+  // Первый хит при загрузке страницы
+  sendHit();
 
-  // Следим за ручным изменением выбора через баннер
-  watch(choice, (value) => {
-    if (value === 'granted') {
-      metrika.grantConsent();
-      lastSent = void 0; // Сбрасываем, чтобы отправить хит текущей страницы
-      sendHit();
-    }
-  });
-
-  // Отправка хита при завершении навигации
+  // Хиты при клиентской навигации
   nuxtApp.hook('page:finish', sendHit);
-  // Страховка для первого просмотра
-  nuxtApp.hook('app:suspense:resolve', sendHit);
 });
